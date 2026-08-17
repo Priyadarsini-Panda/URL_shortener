@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body style="background-color: rgb(215, 215, 215); margin:0%; padding:0%; justify-items: center;">
+    <div class="container" style="padding: 10px; height: auto; width: 480px; position: relative; top:120px; background-color: white; color:black; border-radius: 20px; justify-items: center;">
+        <h1>URL Shortner</h1>
+        <form id="shorten-form">
+            <div style="padding:20px; display: flex; flex-direction: column; gap: 10px">
+                <label for="url" style="font-size: 20px;">Enter URL:</label>
+                <input type="url" name="url" id="url" required
+                 style="height: 30px; width: 300px; border-radius: 10px;">
+            </div>
+            <div style="padding:20px; display: flex; flex-direction: column; gap: 10px">
+                <label for="shortCode" style="font-size: 20px;">Enter shortCode:</label>
+                <input type="text" name="shortCode" id="shortCode" required
+                 style="height: 30px; width: 300px; border-radius: 10px;">
+            </div>
+            <button type="submit" 
+            style="height: 40px; width: 90px; background-color: rgb(69, 112, 251); color:white; border-radius: 10px; margin-left: 140px;">
+            Shorten</button>
+        </form>
+
+        <h2>Shortened URLs</h2>
+        <ul id="shortened-urls" style="font-size: 18px;"></ul>
+    </div>
+
+    <script>
+
+        const fetchShortenedURL = async () => {
+            const response = await fetch("/links");
+            const links = await response.json();
+            console.log("links", links);
+
+            const list = document.getElementById("shortened-urls");
+            list.innerHTML = "";
+
+            for (const [shortCode, url] of Object.entries(links)) {
+                const li = document.createElement('li');
+                const truncatedURL = url.length >= 30 ? `${url.slice(0, 30)}...`: url;
+                li.innerHTML = `<a href = "/${shortCode}" target = "_blank">
+                    ${shortCode}</a> - ${truncatedURL}`
+                list.appendChild(li);
+            }
+        }
+
+        document.getElementById('shorten-form')
+        .addEventListener('submit', async(event) => {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const url = formData.get('url');
+            const shortCode = formData.get('shortCode');
+
+            console.log(url, shortCode); 
+
+            try{
+               const response = await fetch("/shorten", {
+                method : "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({url, shortCode})
+               });
+
+               if (response.ok) {
+                fetchShortenedURL();
+                alert("Form submitted successfully");
+                event.target.reset();
+               } else {
+                const errorMessage = await response.text();
+                alert(errorMessage)
+               }
+
+            } catch(error) {
+                console.log(error);
+            }
+
+        })
+
+        fetchShortenedURL();
+
+    </script>
+</body>
+</html>
