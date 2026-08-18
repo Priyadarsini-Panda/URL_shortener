@@ -5,7 +5,6 @@ import path from "path";
 import { writeFile } from "fs/promises";
 import { json } from "stream/consumers";
 
-const PORT = 3002;
 const DATA_FILE = path.join("data", "links.json");
 
 const loadLinks = async() => {
@@ -89,6 +88,7 @@ const server = createServer(async (req, res) => {
     }
 })
 
+const PORT = process.env.PORT || 3002;
 server.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
-})
+});
